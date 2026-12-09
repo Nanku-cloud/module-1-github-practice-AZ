@@ -39,7 +39,7 @@ export function AppProvider({ children }) {
         };
 
         loadPersistedData();
-        fetchRemoteTracks('AC/DC');
+        fetchRemoteTracks('random');
     }, []);
 
     // 2. Persist username updates
@@ -84,8 +84,8 @@ export function AppProvider({ children }) {
         });
     };
 
-    // 5. Fetch remote tracks from iTunes Search API (with loading, success, error states)
-    const fetchRemoteTracks = async (query = 'alternative metal', simulateError = false) => {
+    // 5. Fetch randomized rock tracks from iTunes Search API (with loading, success, error states)
+    const fetchRemoteTracks = async (query = 'rock hits', simulateError = false) => {
         setIsLoadingRemote(true);
         setRemoteError(null);
         setStatusMessage('');
@@ -95,15 +95,26 @@ export function AppProvider({ children }) {
                 throw new Error('Simulated network failure while contacting remote catalog.');
             }
 
+            const rockQueries = ['rock hits', 'alternative rock', 'hard rock', 'classic rock', 'modern rock'];
+            const chosenQuery =
+                query === 'random'
+                    ? rockQueries[Math.floor(Math.random() * rockQueries.length)]
+                    : query;
+
             const response = await fetch(
-                `https://itunes.apple.com/search?term=${encodeURIComponent(query)}&entity=song&limit=6`
+                `https://itunes.apple.com/search?term=${encodeURIComponent(chosenQuery)}&entity=song&limit=40`
             );
             if (!response.ok) {
                 throw new Error(`Server responded with status ${response.status}`);
             }
 
             const json = await response.json();
-            const mapped = (json.results || []).map((item) => ({
+            const rawResults = json.results || [];
+
+            // Shuffle results so every load/sync gives a fresh mix of bands
+            const shuffled = [...rawResults].sort(() => Math.random() - 0.5).slice(0, 6);
+
+            const mapped = shuffled.map((item) => ({
                 id: `remote_${item.trackId}`,
                 title: item.trackName,
                 artist: item.artistName,
@@ -118,7 +129,7 @@ export function AppProvider({ children }) {
             }));
 
             setRemoteTracks(mapped);
-            setStatusMessage(`Loaded ${mapped.length} cloud tracks!`);
+            setStatusMessage(`Loaded ${mapped.length} random rock tracks!`);
             setTimeout(() => setStatusMessage(''), 2500);
         } catch (err) {
             setRemoteError(err.message || 'Failed to load remote tracks.');

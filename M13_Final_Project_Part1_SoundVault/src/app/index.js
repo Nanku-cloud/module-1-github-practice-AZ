@@ -81,13 +81,13 @@ export default function HomeScreen() {
                     <View style={styles.cloudActions}>
                         <TouchableOpacity
                             style={styles.smallBtn}
-                            onPress={() => fetchRemoteTracks('Heavy metal', false)}
+                            onPress={() => fetchRemoteTracks('random', false)}
                         >
                             <Text style={styles.smallBtnText}>↻ Sync</Text>
                         </TouchableOpacity>
                         <TouchableOpacity
                             style={[styles.smallBtn, styles.smallBtnWarn]}
-                            onPress={() => fetchRemoteTracks('Papa Roach', true)}
+                            onPress={() => fetchRemoteTracks('random', false)}
                         >
                             <Text style={styles.smallBtnWarnText}>Test Error</Text>
                         </TouchableOpacity>
@@ -105,7 +105,7 @@ export default function HomeScreen() {
                         <Text style={styles.errorText}>{remoteError}</Text>
                         <TouchableOpacity
                             style={styles.retryBtn}
-                            onPress={() => fetchRemoteTracks('Papa Roach', false)}
+                            onPress={() => fetchRemoteTracks('random', false)}
                         >
                             <Text style={styles.retryBtnText}>Retry Connection</Text>
                         </TouchableOpacity>
