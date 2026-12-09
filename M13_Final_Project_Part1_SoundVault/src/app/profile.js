@@ -1,6 +1,16 @@
 import React, { useState } from 'react';
-import { StyleSheet, Text, View, TouchableOpacity, Switch, ScrollView, TextInput } from 'react-native';
+import {
+  StyleSheet,
+  Text,
+  View,
+  TouchableOpacity,
+  Switch,
+  ScrollView,
+  TextInput,
+  Image,
+} from 'react-native';
 import { useRouter } from 'expo-router';
+import * as ImagePicker from 'expo-image-picker';
 import { useAppContext } from '../context/AppContext';
 import { SAMPLE_TRACKS } from '../data/sampleData';
 
@@ -10,6 +20,7 @@ export default function ProfileScreen() {
 
   const [isEditing, setIsEditing] = useState(false);
   const [draftName, setDraftName] = useState(username);
+  const [avatarUri, setAvatarUri] = useState(null);
   const [highQualityAudio, setHighQualityAudio] = useState(true);
   const [offlineMode, setOfflineMode] = useState(false);
 
@@ -18,6 +29,19 @@ export default function ProfileScreen() {
       setUsername(draftName.trim());
     }
     setIsEditing(false);
+  };
+
+  const handlePickAvatar = async () => {
+    const result = await ImagePicker.launchImageLibraryAsync({
+      mediaTypes: ImagePicker.MediaTypeOptions.Images,
+      allowsEditing: true,
+      aspect: [1, 1],
+      quality: 0.8,
+    });
+
+    if (!result.canceled && result.assets && result.assets.length > 0) {
+      setAvatarUri(result.assets[0].uri);
+    }
   };
 
   // Generate initials dynamically from username
@@ -33,9 +57,29 @@ export default function ProfileScreen() {
       <View style={styles.container}>
         {/* Profile Header & Avatar */}
         <View style={styles.profileHeader}>
-          <View style={styles.avatarCircle}>
-            <Text style={styles.avatarText}>{initials}</Text>
-          </View>
+          <TouchableOpacity
+            style={styles.avatarCircle}
+            onPress={handlePickAvatar}
+            accessibilityRole="button"
+            accessibilityLabel="Change profile avatar photo"
+          >
+            {avatarUri ? (
+              <Image source={{ uri: avatarUri }} style={styles.avatarImage} />
+            ) : (
+              <Text style={styles.avatarText}>{initials}</Text>
+            )}
+          </TouchableOpacity>
+
+          <TouchableOpacity
+            style={styles.avatarBtn}
+            onPress={handlePickAvatar}
+            accessibilityRole="button"
+            accessibilityLabel="Choose profile photo"
+          >
+            <Text style={styles.avatarBtnText}>
+              {avatarUri ? 'Change Photo' : 'Upload Photo'}
+            </Text>
+          </TouchableOpacity>
 
           {isEditing ? (
             <View style={styles.editRow}>
@@ -61,7 +105,7 @@ export default function ProfileScreen() {
                   setIsEditing(true);
                 }}
               >
-                <Text style={styles.editPillText}>✎ Edit</Text>
+                <Text style={styles.editPillText}>Edit</Text>
               </TouchableOpacity>
             </View>
           )}
@@ -153,7 +197,6 @@ const styles = StyleSheet.create({
   screen: { flex: 1, backgroundColor: '#121212' },
   scrollContent: { padding: 20, alignItems: 'center' },
   container: { width: '100%', maxWidth: 520 },
-
   profileHeader: { alignItems: 'center', marginBottom: 24, marginTop: 10 },
   avatarCircle: {
     width: 84,
@@ -162,11 +205,26 @@ const styles = StyleSheet.create({
     backgroundColor: '#1db954',
     justifyContent: 'center',
     alignItems: 'center',
-    marginBottom: 14,
+    marginBottom: 10,
     borderWidth: 3,
     borderColor: '#282828',
+    overflow: 'hidden',
+  },
+  avatarImage: {
+    width: '100%',
+    height: '100%',
   },
   avatarText: { color: '#121212', fontSize: 30, fontWeight: '900', letterSpacing: 1 },
+  avatarBtn: {
+    backgroundColor: '#242424',
+    paddingHorizontal: 12,
+    paddingVertical: 6,
+    borderRadius: 14,
+    borderWidth: 1,
+    borderColor: '#3a3a3a',
+    marginBottom: 10,
+  },
+  avatarBtnText: { color: '#1db954', fontSize: 12, fontWeight: '700' },
   nameRow: { flexDirection: 'row', alignItems: 'center', gap: 10, marginBottom: 8 },
   username: { color: '#fff', fontSize: 24, fontWeight: 'bold' },
   editPill: {
@@ -178,7 +236,6 @@ const styles = StyleSheet.create({
     borderColor: '#3a3a3a',
   },
   editPillText: { color: '#ccc', fontSize: 12, fontWeight: '600' },
-
   editRow: { flexDirection: 'row', alignItems: 'center', gap: 8, marginBottom: 10 },
   nameInput: {
     backgroundColor: '#1e1e1e',
@@ -198,7 +255,6 @@ const styles = StyleSheet.create({
     borderRadius: 8,
   },
   savePillText: { color: '#121212', fontWeight: 'bold', fontSize: 14 },
-
   badge: {
     backgroundColor: '#1e2e23',
     paddingHorizontal: 12,
@@ -208,7 +264,6 @@ const styles = StyleSheet.create({
     borderColor: '#1db954',
   },
   badgeText: { color: '#1db954', fontSize: 11, fontWeight: 'bold', letterSpacing: 1 },
-
   statsRow: {
     flexDirection: 'row',
     backgroundColor: '#1e1e1e',
@@ -222,7 +277,6 @@ const styles = StyleSheet.create({
   statNumber: { color: '#fff', fontSize: 20, fontWeight: 'bold' },
   statLabel: { color: '#888', fontSize: 12, marginTop: 4 },
   statDivider: { width: 1, height: 30, backgroundColor: '#333' },
-
   card: { backgroundColor: '#1e1e1e', padding: 20, borderRadius: 12, marginBottom: 20 },
   sectionTitle: { color: '#fff', fontSize: 16, fontWeight: 'bold', marginBottom: 14 },
   infoRow: {
@@ -235,7 +289,6 @@ const styles = StyleSheet.create({
   label: { color: '#888', fontSize: 14 },
   value: { color: '#fff', fontSize: 14, fontWeight: '600' },
   statusValue: { color: '#1db954', fontSize: 14, fontWeight: '600' },
-
   toggleRow: {
     flexDirection: 'row',
     justifyContent: 'space-between',
@@ -246,7 +299,6 @@ const styles = StyleSheet.create({
   },
   toggleTitle: { color: '#fff', fontSize: 15, fontWeight: '600' },
   toggleSub: { color: '#888', fontSize: 12, marginTop: 2 },
-
   navGrid: { gap: 10, marginBottom: 30 },
   primaryBtn: {
     backgroundColor: '#1db954',
