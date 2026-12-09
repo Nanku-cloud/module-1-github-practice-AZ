@@ -33,27 +33,20 @@ export default function HomeScreen() {
                     <Text style={styles.welcomeLabel}>WELCOME BACK, {username.toUpperCase()}</Text>
                     <Text style={styles.header}>SoundVault Music</Text>
                     <Text style={styles.subHeader}>High-Fidelity Rock & Alternative Vault</Text>
-
-                    {/* Styled Navigation Bar */}
-                    <View style={styles.navBar}>
-                        <TouchableOpacity style={styles.navPillPrimary} onPress={() => router.push('/search')}>
-                            <Text style={styles.navPillPrimaryText}>🔍 Search</Text>
-                        </TouchableOpacity>
-                        <TouchableOpacity style={styles.navPill} onPress={() => router.push('/library')}>
-                            <Text style={styles.navPillText}>♥ Library ({favorites.length})</Text>
-                        </TouchableOpacity>
-                        <TouchableOpacity style={styles.navPill} onPress={() => router.push('/profile')}>
-                            <Text style={styles.navPillText}>👤 Profile</Text>
-                        </TouchableOpacity>
-                    </View>
                 </View>
 
-                {/* Success Feedback Banner */}
-                {statusMessage ? (
-                    <View style={styles.statusBanner}>
-                        <Text style={styles.statusBannerText}>✓ {statusMessage}</Text>
-                    </View>
-                ) : null}
+                {/* Styled Navigation Bar */}
+                <View style={styles.navBar}>
+                    <TouchableOpacity style={styles.navPillPrimary} onPress={() => router.push('/search')}>
+                        <Text style={styles.navPillPrimaryText}>🔍 Search</Text>
+                    </TouchableOpacity>
+                    <TouchableOpacity style={styles.navPill} onPress={() => router.push('/library')}>
+                        <Text style={styles.navPillText}>♥ Library ({favorites.length})</Text>
+                    </TouchableOpacity>
+                    <TouchableOpacity style={styles.navPill} onPress={() => router.push('/profile')}>
+                        <Text style={styles.navPillText}>👤 Profile</Text>
+                    </TouchableOpacity>
+                </View>
 
                 {/* Featured Vault Tracks */}
                 <Text style={styles.sectionTitle}>Featured Vault Tracks</Text>
@@ -87,12 +80,18 @@ export default function HomeScreen() {
                         </TouchableOpacity>
                         <TouchableOpacity
                             style={[styles.smallBtn, styles.smallBtnWarn]}
-                            onPress={() => fetchRemoteTracks('random', false)}
+                            onPress={() => fetchRemoteTracks('random', true)}
                         >
                             <Text style={styles.smallBtnWarnText}>Test Error</Text>
                         </TouchableOpacity>
                     </View>
                 </View>
+
+                {statusMessage ? (
+                    <View style={styles.statusBanner}>
+                        <Text style={styles.statusBannerText}>{statusMessage}</Text>
+                    </View>
+                ) : null}
 
                 {isLoadingRemote ? (
                     <View style={styles.stateBox}>
@@ -142,7 +141,6 @@ const styles = StyleSheet.create({
     screen: { flex: 1, backgroundColor: '#121212' },
     scrollContent: { padding: 20, alignItems: 'center' },
     container: { width: '100%', maxWidth: 560 },
-
     heroCard: {
         backgroundColor: '#1a1a1a',
         padding: 20,
@@ -154,7 +152,6 @@ const styles = StyleSheet.create({
     welcomeLabel: { color: '#1db954', fontSize: 11, fontWeight: 'bold', letterSpacing: 1.2 },
     header: { fontSize: 28, fontWeight: 'bold', color: '#fff', marginTop: 4 },
     subHeader: { color: '#999', fontSize: 14, marginTop: 2, marginBottom: 18 },
-
     navBar: { flexDirection: 'row', gap: 8 },
     navPillPrimary: {
         flex: 1,
@@ -174,7 +171,6 @@ const styles = StyleSheet.create({
         borderColor: '#383838',
     },
     navPillText: { color: '#fff', fontWeight: '600', fontSize: 13 },
-
     statusBanner: {
         backgroundColor: '#163522',
         borderColor: '#1db954',
@@ -185,9 +181,7 @@ const styles = StyleSheet.create({
         alignItems: 'center',
     },
     statusBannerText: { color: '#1db954', fontWeight: '700', fontSize: 13 },
-
     sectionTitle: { color: '#fff', fontSize: 18, fontWeight: 'bold', marginBottom: 12 },
-
     cloudHeaderRow: {
         flexDirection: 'row',
         justifyContent: 'space-between',
@@ -207,7 +201,6 @@ const styles = StyleSheet.create({
     smallBtnText: { color: '#1db954', fontSize: 12, fontWeight: '700' },
     smallBtnWarn: { borderColor: '#663333', backgroundColor: '#2b1818' },
     smallBtnWarnText: { color: '#ff8a80', fontSize: 12, fontWeight: '700' },
-
     stateBox: {
         flexDirection: 'row',
         alignItems: 'center',
@@ -220,7 +213,6 @@ const styles = StyleSheet.create({
         marginBottom: 16,
     },
     stateText: { color: '#ccc', fontSize: 14 },
-
     errorBox: {
         backgroundColor: '#2b1616',
         borderColor: '#ff5252',
