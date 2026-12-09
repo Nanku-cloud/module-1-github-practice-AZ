@@ -1,12 +1,29 @@
 import React from 'react';
-import { StyleSheet, Text, View, TouchableOpacity, ScrollView } from 'react-native';
+import {
+    StyleSheet,
+    Text,
+    View,
+    TouchableOpacity,
+    ScrollView,
+    ActivityIndicator,
+} from 'react-native';
 import { useRouter } from 'expo-router';
 import { SAMPLE_TRACKS } from '../data/sampleData';
 import { useAppContext } from '../context/AppContext';
+import TrackCard from '../components/TrackCard';
 
 export default function HomeScreen() {
     const router = useRouter();
-    const { username, favorites, toggleFavorite } = useAppContext();
+    const {
+        username,
+        favorites,
+        toggleFavorite,
+        remoteTracks,
+        isLoadingRemote,
+        remoteError,
+        statusMessage,
+        fetchRemoteTracks,
+    } = useAppContext();
 
     return (
         <ScrollView style={styles.screen} contentContainerStyle={styles.scrollContent}>
@@ -31,44 +48,91 @@ export default function HomeScreen() {
                     </View>
                 </View>
 
-                <Text style={styles.sectionTitle}>Featured Vault Tracks</Text>
+                {/* Success Feedback Banner */}
+                {statusMessage ? (
+                    <View style={styles.statusBanner}>
+                        <Text style={styles.statusBannerText}>✓ {statusMessage}</Text>
+                    </View>
+                ) : null}
 
+                {/* Featured Vault Tracks */}
+                <Text style={styles.sectionTitle}>Featured Vault Tracks</Text>
                 {SAMPLE_TRACKS.map((item) => {
                     const isFav = favorites.includes(item.id);
                     return (
-                        <View key={item.id} style={styles.trackCard}>
-                            <TouchableOpacity
-                                style={styles.trackMain}
-                                onPress={() =>
+                        <TrackCard
+                            key={item.id}
+                            item={item}
+                            isFav={isFav}
+                            onToggleFav={toggleFavorite}
+                            onPressTrack={() =>
+                                router.push({
+                                    pathname: '/details',
+                                    params: { title: item.title, artist: item.artist },
+                                })
+                            }
+                        />
+                    );
+                })}
+
+                {/* Remote Cloud Catalog Section (Loading / Success / Error States) */}
+                <View style={styles.cloudHeaderRow}>
+                    <Text style={styles.sectionTitle}>Cloud Catalog (iTunes API)</Text>
+                    <View style={styles.cloudActions}>
+                        <TouchableOpacity
+                            style={styles.smallBtn}
+                            onPress={() => fetchRemoteTracks('Heavy metal', false)}
+                        >
+                            <Text style={styles.smallBtnText}>↻ Sync</Text>
+                        </TouchableOpacity>
+                        <TouchableOpacity
+                            style={[styles.smallBtn, styles.smallBtnWarn]}
+                            onPress={() => fetchRemoteTracks('Papa Roach', true)}
+                        >
+                            <Text style={styles.smallBtnWarnText}>Test Error</Text>
+                        </TouchableOpacity>
+                    </View>
+                </View>
+
+                {isLoadingRemote ? (
+                    <View style={styles.stateBox}>
+                        <ActivityIndicator size="small" color="#1db954" />
+                        <Text style={styles.stateText}>Loading cloud tracks from remote API...</Text>
+                    </View>
+                ) : remoteError ? (
+                    <View style={styles.errorBox}>
+                        <Text style={styles.errorTitle}>Error Loading Remote Data</Text>
+                        <Text style={styles.errorText}>{remoteError}</Text>
+                        <TouchableOpacity
+                            style={styles.retryBtn}
+                            onPress={() => fetchRemoteTracks('Papa Roach', false)}
+                        >
+                            <Text style={styles.retryBtnText}>Retry Connection</Text>
+                        </TouchableOpacity>
+                    </View>
+                ) : remoteTracks.length === 0 ? (
+                    <View style={styles.stateBox}>
+                        <Text style={styles.stateText}>No remote tracks available right now.</Text>
+                    </View>
+                ) : (
+                    remoteTracks.map((item) => {
+                        const isFav = favorites.includes(item.id);
+                        return (
+                            <TrackCard
+                                key={item.id}
+                                item={item}
+                                isFav={isFav}
+                                onToggleFav={toggleFavorite}
+                                onPressTrack={() =>
                                     router.push({
                                         pathname: '/details',
                                         params: { title: item.title, artist: item.artist },
                                     })
                                 }
-                            >
-                                <View style={styles.playBadge}>
-                                    <Text style={styles.playIcon}>▶</Text>
-                                </View>
-                                <View style={styles.trackInfo}>
-                                    <Text style={styles.title}>{item.title}</Text>
-                                    <Text style={styles.artist}>
-                                        {item.artist} • {item.album}
-                                    </Text>
-                                </View>
-                                <Text style={styles.duration}>{item.duration}</Text>
-                            </TouchableOpacity>
-
-                            <TouchableOpacity
-                                style={[styles.favBtn, isFav && styles.favBtnActive]}
-                                onPress={() => toggleFavorite(item.id)}
-                            >
-                                <Text style={[styles.favIcon, isFav && styles.favIconActive]}>
-                                    {isFav ? '♥' : '♡'}
-                                </Text>
-                            </TouchableOpacity>
-                        </View>
-                    );
-                })}
+                            />
+                        );
+                    })
+                )}
             </View>
         </ScrollView>
     );
@@ -83,7 +147,7 @@ const styles = StyleSheet.create({
         backgroundColor: '#1a1a1a',
         padding: 20,
         borderRadius: 14,
-        marginBottom: 24,
+        marginBottom: 18,
         borderWidth: 1,
         borderColor: '#2a2a2a',
     },
@@ -111,55 +175,68 @@ const styles = StyleSheet.create({
     },
     navPillText: { color: '#fff', fontWeight: '600', fontSize: 13 },
 
+    statusBanner: {
+        backgroundColor: '#163522',
+        borderColor: '#1db954',
+        borderWidth: 1,
+        borderRadius: 10,
+        padding: 10,
+        marginBottom: 14,
+        alignItems: 'center',
+    },
+    statusBannerText: { color: '#1db954', fontWeight: '700', fontSize: 13 },
+
     sectionTitle: { color: '#fff', fontSize: 18, fontWeight: 'bold', marginBottom: 12 },
 
-    trackCard: {
+    cloudHeaderRow: {
         flexDirection: 'row',
+        justifyContent: 'space-between',
         alignItems: 'center',
-        backgroundColor: '#1e1e1e',
-        borderRadius: 12,
-        marginBottom: 10,
-        paddingRight: 12,
+        marginTop: 14,
+        marginBottom: 4,
+    },
+    cloudActions: { flexDirection: 'row', gap: 8, marginBottom: 10 },
+    smallBtn: {
+        backgroundColor: '#242424',
+        paddingHorizontal: 10,
+        paddingVertical: 6,
+        borderRadius: 8,
         borderWidth: 1,
-        borderColor: '#282828',
+        borderColor: '#383838',
     },
-    trackMain: {
-        flex: 1,
-        flexDirection: 'row',
-        alignItems: 'center',
-        padding: 14,
-    },
-    playBadge: {
-        width: 36,
-        height: 36,
-        borderRadius: 18,
-        backgroundColor: '#1e2e23',
-        justifyContent: 'center',
-        alignItems: 'center',
-        marginRight: 12,
-        borderWidth: 1,
-        borderColor: '#1db954',
-    },
-    playIcon: { color: '#1db954', fontSize: 12, marginLeft: 2 },
-    trackInfo: { flex: 1 },
-    title: { color: '#fff', fontSize: 16, fontWeight: 'bold' },
-    artist: { color: '#b3b3b3', fontSize: 13, marginTop: 3 },
-    duration: { color: '#888', fontSize: 13, marginLeft: 8 },
+    smallBtnText: { color: '#1db954', fontSize: 12, fontWeight: '700' },
+    smallBtnWarn: { borderColor: '#663333', backgroundColor: '#2b1818' },
+    smallBtnWarnText: { color: '#ff8a80', fontSize: 12, fontWeight: '700' },
 
-    favBtn: {
-        width: 38,
-        height: 38,
-        borderRadius: 19,
-        backgroundColor: '#262626',
-        justifyContent: 'center',
+    stateBox: {
+        flexDirection: 'row',
         alignItems: 'center',
+        gap: 10,
+        backgroundColor: '#1e1e1e',
+        padding: 16,
+        borderRadius: 12,
         borderWidth: 1,
-        borderColor: '#363636',
+        borderColor: '#2a2a2a',
+        marginBottom: 16,
     },
-    favBtnActive: {
-        backgroundColor: '#1e2e23',
-        borderColor: '#1db954',
+    stateText: { color: '#ccc', fontSize: 14 },
+
+    errorBox: {
+        backgroundColor: '#2b1616',
+        borderColor: '#ff5252',
+        borderWidth: 1,
+        borderRadius: 12,
+        padding: 16,
+        marginBottom: 16,
     },
-    favIcon: { color: '#888', fontSize: 18 },
-    favIconActive: { color: '#1db954' },
+    errorTitle: { color: '#ff8a80', fontWeight: 'bold', fontSize: 15, marginBottom: 4 },
+    errorText: { color: '#e0b4b4', fontSize: 13, marginBottom: 12 },
+    retryBtn: {
+        backgroundColor: '#1db954',
+        paddingVertical: 8,
+        paddingHorizontal: 14,
+        borderRadius: 8,
+        alignSelf: 'flex-start',
+    },
+    retryBtnText: { color: '#121212', fontWeight: 'bold', fontSize: 13 },
 });
